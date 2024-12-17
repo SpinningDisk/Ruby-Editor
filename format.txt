@@ -1,0 +1,2 @@
+types: lowercase                (E.g: struct foo);
+Names: first uppercase          (E.g: foo Bar);

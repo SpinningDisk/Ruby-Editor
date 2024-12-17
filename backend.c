@@ -11,11 +11,16 @@ typedef struct vert{
 typedef struct{
     unsigned int vertex_count;
     vert *vertices; 
+    char *name;
 }obj;
 
 
-obj __init_object__(obj object){
+obj __init_object__(obj object, char Name[30]){
     object.vertices = (vert*)malloc(sizeof(vert));
+    object.name = (char*)malloc(strlen(Name)*sizeof(char));
+    for(int i=0; i<strlen(Name); i++){
+        object.name[i] = Name[i];
+    };
     vert base_vert;
     base_vert.x = 0.0f;
     base_vert.y = 0.0f;
@@ -55,23 +60,30 @@ obj change_vertex_by_vert(unsigned int index, vert new_vert, obj object){
     return object;
 }
 void debug_obj(obj object){
-    printf("debuger:    \n");
+    printf("obj-debuger:    \n");
+    printf("    debuggin: '%s'\n", object.name);
     printf("        vertices:\n");
     for (int i=0; i<object.vertex_count+1; i++){
         printf("            %f, %f, %f\n", object.vertices[i].x, object.vertices[i].y, object.vertices[i].z);
     };
     printf("        vertex_count:\n");
-    printf("            %d\n", object.vertex_count);
+    printf("            %d\n", object.vertex_count+1);
 }
 
 typedef struct{
     obj *objects;
     unsigned int obj_count;
+    char *name;
 }scene;
-scene __init_scene__(scene Scene){
+scene __init_scene__(scene Scene, char name[30]){
     Scene.objects = (obj*)malloc(sizeof(obj));
+    Scene.name = (char*)malloc(strlen(name)*sizeof(char));
+    for(int i=0; i<strlen(name); i++){
+        Scene.name[i] = name[i];
+    };
     obj base_cube;
-    base_cube = __init_object__(base_cube);
+    char base_cube_name[30] = "cube";
+    base_cube = __init_object__(base_cube, base_cube_name);
     vert vert1;
     vert1.x = -0.5f;
     vert1.y = -0.5f;
@@ -114,24 +126,66 @@ scene __init_scene__(scene Scene){
     base_cube = append_vert_to_obj_by_vert(vert7, base_cube);
     base_cube = append_vert_to_obj_by_vert(vert8, base_cube);
 
-    Scene.obj_count++;
+    Scene.objects[0] = base_cube;
+
+
+    Scene.obj_count=1;
 
     return Scene;
+}
+scene append_obj_to_scene_by_object(scene Scene, obj Object){
+    Scene.objects = (obj*)realloc(Scene.objects, sizeof(obj)*(Scene.obj_count+1));
+    Scene.objects[Scene.obj_count] = Object;
+    Scene.obj_count++;
+    return Scene;
+}
+void debug_scn(scene Scene){
+    printf("scn-debugger:\n");
+    printf("    debugging: '%s'\n", Scene.name);
+    printf("        obj-amount: %d\n", Scene.obj_count);
+    for(int i=0; i<Scene.obj_count; i++){
+        printf("        obj-debuger:    \n");
+        printf("            debuggin: '%s'\n", Scene.objects[Scene.obj_count-1-i].name);
+        printf("                vertices:\n");
+        for (int j=0; j<Scene.objects[Scene.obj_count-1-i].vertex_count+1; j++){
+            printf("                    %f, %f, %f\n", Scene.objects[Scene.obj_count-1-i].vertices[j].x, Scene.objects[Scene.obj_count-1-i].vertices[j].y, Scene.objects[Scene.obj_count-1-i].vertices[j].z);
+        };
+        printf("                vertex_count:\n");
+        printf("                    %d\n", Scene.objects[Scene.obj_count-1-i].vertex_count+1);    }
+    return;
 }
 
 
 int main(){
-    printf("entered main\n");
     scene Scene;
-    Scene = __init_scene__(Scene);
-    printf("returned to main\n");
-    debug_obj(Scene.objects[0]);                // segfault here; no clue why; try: Scene.objects[0].vertex_count; maybe ¯\_(ツ)_/¯
-    return 0;
-/*    while(1){
-        char action[] = "";
+    char test_name[30] = "this is a test";
+    Scene = __init_scene__(Scene, test_name);
+    while(1){
+        char action[16] = "";
         printf(">> ");
-        scanf("%s", &action);
+        scanf("%15s", &action);
         if(strcmp("create", action)==0){
+            obj new_obj;
+            char new_obj_name[30];
+            printf("----------------| please enter object name (max 29 signs)|----------------\n>>");
+            scanf("%29s", &new_obj_name);
+            new_obj = __init_object__(new_obj, new_obj_name);
+            printf("----------------| please enter ammount of vertices (or def for 1 default vert)|----------------\n>>");
+            char vert_amount[4] = "";
+            scanf("%3s", &vert_amount);
+            if(strcmp("def", vert_amount)==0){
+                vert def_vert;
+                def_vert.x = 0.0f;
+                def_vert.y = 0.0f;
+                def_vert.z = 0.0f;
+                new_obj = append_vert_to_obj_by_vert(def_vert, new_obj);
+                
+            }else{
+                int vert_amount_num;
+                vert_amount_num = ((int)vert_amount[0] *100)+((int)vert_amount[1]*10)+((int)vert_amount[2]*1);
+                printf("%d", vert_amount); 
+            };
+                                                                // somehow check if input is of type int (for each element check if list[i] is int)
             
         }else if(strcmp("mov_vert", action)==0){
             printf("moving vertex...\n");
@@ -147,5 +201,5 @@ int main(){
             printf("deleting object");
         };
     };
-    return 0;*/
+    return 0;
 }
