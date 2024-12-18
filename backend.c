@@ -182,8 +182,24 @@ int main(){
                 
             }else{
                 int vert_amount_num;
-                vert_amount_num = ((int)vert_amount[0] *100)+((int)vert_amount[1]*10)+((int)vert_amount[2]*1);
-                printf("%d", vert_amount); 
+                printf("from %d to %d\n", (int)'0', (int)'9');
+                for(int i=0; i<strlen(vert_amount);i++){
+                    if((int)vert_amount[i]<=57){
+                        if((int)vert_amount[i]>=48){
+                            printf("%d (%c) passed; \n", (int)vert_amount[i], vert_amount[i]);
+                            continue;
+                        }else{
+                            printf("please enter valid number; \n");                //break "create" here
+                        }
+                    }else{
+                        printf("please enter valid number; \n");                    //break "create" here;
+                    };
+                };
+                vert_amount_num = ((vert_amount[0]-'0') *100)+((vert_amount[1]-'0')*10)+((vert_amount[2]-'0')*1);       //I know, I know. what the fuck?! this takes every element in the string, converts it to a int, multiplies it by its place (eg 1place = *100); -'0' to get rid of string;
+                if(vert_amount_num>25){
+                    printf("woa! that's a pretty huge number! are you sure you want to create %d vertices?\n", vert_amount);
+                    printf("(not the amount you entered? Please report at htts://example.com)\n");                        //add github;
+                }; 
             };
                                                                 // somehow check if input is of type int (for each element check if list[i] is int)
             
