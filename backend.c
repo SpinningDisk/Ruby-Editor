@@ -156,19 +156,32 @@ void debug_scn(scene Scene){
 }
 
 
-int main(){
+int main(scene prev_Scene){
     scene Scene;
-    char test_name[30] = "this is a test";
-    Scene = __init_scene__(Scene, test_name);
+    if(prev_Scene.obj_count!=0){
+        char test_name[30] = "this is a test";
+        Scene = __init_scene__(Scene, test_name);
+    }else{
+        Scene = prev_Scene;
+    };
     while(1){
         char action[16] = "";
         printf(">> ");
-        scanf("%15s", &action);                         // this gets used twice if input>15; tried to check for null terminator and NULL, but didn't work;
+        scanf("%15s", &action);                         
+        printf("%d\n", strlen(action));
+        if(strlen(action)>=15){
+            printf("no such action found;\n\tplease try again!\n\tand because this program is stupid, \n\twe have decided to just exit it now!\n");
+            break;
+        };
         if(strcmp("create", action)==0){
             obj new_obj;
             char new_obj_name[30];
             printf("----------------|            please enter object name (max 29 signs)          |----------------\n>>");
-            scanf("%29s", &new_obj_name);               // insecure;
+            scanf("%29s", &new_obj_name);
+            if(strlen(new_obj_name)==29){
+                printf("please enter a valid name next time (sign limit: 29)\n");
+                main(Scene);
+            }
             new_obj = __init_object__(new_obj, new_obj_name);
             printf("----------------| please enter ammount of vertices (or def for 1 default vert)|----------------\n>>");
             char vert_amount[4] = "";
