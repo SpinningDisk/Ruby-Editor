@@ -163,12 +163,12 @@ int main(){
     while(1){
         char action[16] = "";
         printf(">> ");
-        scanf("%15s", &action);
+        scanf("%15s", &action);                         // this gets used twice if input>15; tried to check for null terminator and NULL, but didn't work;
         if(strcmp("create", action)==0){
             obj new_obj;
             char new_obj_name[30];
-            printf("----------------| please enter object name (max 29 signs)|----------------\n>>");
-            scanf("%29s", &new_obj_name);
+            printf("----------------|            please enter object name (max 29 signs)          |----------------\n>>");
+            scanf("%29s", &new_obj_name);               // insecure;
             new_obj = __init_object__(new_obj, new_obj_name);
             printf("----------------| please enter ammount of vertices (or def for 1 default vert)|----------------\n>>");
             char vert_amount[4] = "";
@@ -182,11 +182,10 @@ int main(){
                 
             }else{
                 int vert_amount_num;
-                printf("from %d to %d\n", (int)'0', (int)'9');
                 for(int i=0; i<strlen(vert_amount);i++){
                     if((int)vert_amount[i]<=57){
                         if((int)vert_amount[i]>=48){
-                            printf("%d (%c) passed; \n", (int)vert_amount[i], vert_amount[i]);
+                            printf("%d (%c) passed; \n", vert_amount[i]-'0', vert_amount[i]);
                             continue;
                         }else{
                             printf("please enter valid number; \n");                //break "create" here
@@ -195,9 +194,15 @@ int main(){
                         printf("please enter valid number; \n");                    //break "create" here;
                     };
                 };
+                vert_amount[3-strlen(vert_amount)]= vert_amount[0];
+                for(int i=0; i<3-strlen(vert_amount)-1;i++){
+                    vert_amount[i]=0;                                               // char "0";
+                };
+                printf("%s\n", vert_amount);
                 vert_amount_num = ((vert_amount[0]-'0') *100)+((vert_amount[1]-'0')*10)+((vert_amount[2]-'0')*1);       //I know, I know. what the fuck?! this takes every element in the string, converts it to a int, multiplies it by its place (eg 1place = *100); -'0' to get rid of string;
+                printf("entered:    %d\n", vert_amount_num);
                 if(vert_amount_num>25){
-                    printf("woa! that's a pretty huge number! are you sure you want to create %d vertices?\n", vert_amount);
+                    printf("woa! that's a pretty huge number! are you sure you want to create %d vertices?\n", vert_amount_num);
                     printf("(not the amount you entered? Please report at htts://example.com)\n");                        //add github;
                 }; 
             };
@@ -216,6 +221,9 @@ int main(){
         }else if(strcmp("del_object", action)==0){
             printf("deleting object");
         };
+    };
+    for(int object_count=0; object_count<Scene.obj_count; object_count++){
+        free(Scene.objects[object_count].vertices);
     };
     return 0;
 }
