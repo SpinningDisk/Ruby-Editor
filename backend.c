@@ -2,7 +2,20 @@
 #include <stdio.h>
 #include <malloc.h>
 #include <string.h>
+#include <stdbool.h>
 
+
+int GetIndex(char key[], char *values[16][16]){
+    int arr_size = (int)(sizeof(*values)/sizeof(*values[0]));
+    for(int i=0;i<arr_size; i++){
+        if(*values[i]!=NULL){
+            if(strcmp(key, *values[i])==0){
+                return i;
+            };
+        };
+    };
+    return -1;
+};
 
 
 typedef struct vert{
@@ -156,6 +169,49 @@ void debug_scn(scene Scene){
 }
 
 
+scene create_obj(scene Scene){
+    char name[30];
+    unsigned int vert_amount;
+    obj new_obj;
+    printf("------------------------------------------------------------ Enter Name of new object------------------------------------------------------------");
+    printf("\n@ ");
+    scanf("%29s", &name);
+    if(strlen(name)>=29){
+        printf("too long name!\nsign-limit:29");
+        create_obj(Scene);
+    };
+    printf("------------------------------------------------------------ Enter amount of vertices------------------------------------------------------------");
+    printf("\n# ");
+    scanf("%u", &vert_amount);
+    if(vert_amount>25){
+        printf("woa! that's a lot'a vertices!\n\tAre you sure you want to create %u amount of vertices?\n\t(not the amount you entered? report at: example.com)\n>");       //add actual github;
+        char enter_masive_amount[1];
+        scanf("%1s", &enter_masive_amount);
+        if(strcmp("y", enter_masive_amount)==0){
+            if(strcmp("n", enter_masive_amount)){
+            }else{
+                create_obj(Scene);
+            };
+        }else{
+            create_obj(Scene);
+        };
+    };
+    new_obj = __init_object__(new_obj, name);
+    for(int i=0;i<vert_amount;i++){
+        float coords[3];
+        printf("------------------------------------------------------------ please enter x coordinate for vertex %d----------------------------------------", i);
+        scanf("%f", &coords[0]);
+        printf("------------------------------------------------------------ please enter y coordinate for vertex %d----------------------------------------", i);
+        scanf("%f", &coords[1]);
+        printf("------------------------------------------------------------ please enter z coordinate for vertex %d----------------------------------------", i);
+        scanf("%f", &coords[2]);
+        append_vert_to_obj(coords[0], coords[1], coords[2], new_obj);
+    };
+    Scene = append_obj_to_scene_by_object(Scene, new_obj);
+    return Scene;
+};
+
+
 int main(scene prev_Scene){
     scene Scene;
     if(prev_Scene.obj_count!=0){
@@ -168,72 +224,75 @@ int main(scene prev_Scene){
         char action[16] = "";
         printf(">> ");
         scanf("%15s", &action);                         
-        printf("%d\n", strlen(action));
         if(strlen(action)>=15){
             printf("no such action found;\n\tplease try again!\n\tand because this program is stupid, \n\twe have decided to just exit it now!\n");
             break;
         };
-        if(strcmp("create", action)==0){
-            obj new_obj;
-            char new_obj_name[30];
-            printf("----------------|            please enter object name (max 29 signs)          |----------------\n>>");
-            scanf("%29s", &new_obj_name);
-            if(strlen(new_obj_name)==29){
-                printf("please enter a valid name next time (sign limit: 29)\n");
-                main(Scene);
-            }
-            new_obj = __init_object__(new_obj, new_obj_name);
-            printf("----------------| please enter ammount of vertices (or def for 1 default vert)|----------------\n>>");
-            char vert_amount[4] = "";
-            scanf("%3s", &vert_amount);
-            if(strcmp("def", vert_amount)==0){
-                vert def_vert;
-                def_vert.x = 0.0f;
-                def_vert.y = 0.0f;
-                def_vert.z = 0.0f;
-                new_obj = append_vert_to_obj_by_vert(def_vert, new_obj);
-                
-            }else{
-                int vert_amount_num;
-                for(int i=0; i<strlen(vert_amount);i++){
-                    if((int)vert_amount[i]<=57){
-                        if((int)vert_amount[i]>=48){
-                            printf("%d (%c) passed; \n", vert_amount[i]-'0', vert_amount[i]);
-                            continue;
-                        }else{
-                            printf("please enter valid number; \n");                //break "create" here
-                        }
-                    }else{
-                        printf("please enter valid number; \n");                    //break "create" here;
-                    };
-                };
-                vert_amount[3-strlen(vert_amount)]= vert_amount[0];
-                for(int i=0; i<3-strlen(vert_amount)-1;i++){
-                    vert_amount[i]=0;                                               // char "0";
-                };
-                printf("%s\n", vert_amount);
-                vert_amount_num = ((vert_amount[0]-'0') *100)+((vert_amount[1]-'0')*10)+((vert_amount[2]-'0')*1);       //I know, I know. what the fuck?! this takes every element in the string, converts it to a int, multiplies it by its place (eg 1place = *100); -'0' to get rid of string;
-                printf("entered:    %d\n", vert_amount_num);
-                if(vert_amount_num>25){
-                    printf("woa! that's a pretty huge number! are you sure you want to create %d vertices?\n", vert_amount_num);
-                    printf("(not the amount you entered? Please report at htts://example.com)\n");                        //add github;
-                }; 
-            };
-                                                                // somehow check if input is of type int (for each element check if list[i] is int)
-            
-        }else if(strcmp("mov_vert", action)==0){
-            printf("moving vertex...\n");
-        }else if(strcmp("mov_object", action)==0){
-            printf("moving entire object by vector...\n");
-        }else if(strcmp("create_vert", action)==0){
-            printf("appending vertex to object...\n");
-        }else if(strcmp("exit", action)==0){
-            break;
-        }else if(strcmp("reload", action)==0){
-            printf("deleting everything...\n");
-        }else if(strcmp("del_object", action)==0){
-            printf("deleting object");
+        char *ops[16][16] = {"create"};
+        *ops[1] = "move";
+        *ops[2] = "move_vert";
+        *ops[3] = "mv";
+        *ops[4] = "append_vert";
+        *ops[5] = "ap";
+        *ops[6] = "help";
+        *ops[7] = "exit";
+        *ops[8] = "default";
+        *ops[9] = "def";
+        *ops[10] = "save";
+        *ops[11] = "debug_object";
+        *ops[12] = "debug_scene";
+        int action_index = GetIndex(action, ops);
+        bool close_program = false;
+        switch(action_index){                               //turn this into binary search (perchance through maps, which eliminates need for GetIndex);
+            case -1:
+                printf("not a valid option;\n");
+                break;
+            case 0:
+                Scene = create_obj(Scene);
+                break;
+            case 1:
+                printf("moving object...\n");
+                break;
+            case 2:
+                printf("moving vertex...\n");
+                break;
+            case 3:
+                printf("moving vertex...\n");
+                break;
+            case 4:
+                printf("appending vert...\n");
+                break;
+            case 5:
+                printf("appending vert...\n");
+                break;
+            case 6:
+                printf("printing this menue...\n");
+                printf("...\n");
+                printf("...wait a second...\n");
+                break;
+            case 7:
+                printf("bye!\n");
+                close_program = true;
+                break;
+            case 8:
+                printf("creating one of many def objects...\n");
+                break;
+            case 9:
+                printf("creating one of many def objects...\n");
+                break;
+            case 10:
+                printf("writing to 'Scene.ce'\n");
+                break;
+            case 11:
+                debug_obj(Scene.objects[0]);                        // store names in a list, get index, and then debug that
+                break;
+            case 12:
+                debug_scn(Scene);
         };
+        if(close_program==true){
+            break;
+        };
+
     };
     for(int object_count=0; object_count<Scene.obj_count; object_count++){
         free(Scene.objects[object_count].vertices);
