@@ -213,21 +213,33 @@ scene create_obj(scene Scene){
         scanf("%f", &coords[1]);
         printf("------------------------------------------------------------ please enter z coordinate for vertex %d----------------------------------------\n##", i);
         scanf("%f", &coords[2]);
-        append_vert_to_obj(coords[0], coords[1], coords[2], new_obj);
+        new_obj = append_vert_to_obj(coords[0], coords[1], coords[2], new_obj);
     };
     Scene = append_obj_to_scene_by_object(Scene, new_obj);
+    return Scene;
+};
+
+scene move_object_vec(scene Scene){                                         //and this has conflicting types;
+    printf("------------------------------------------------------------ using vector as method of movement-------------------------------------------------\n@ ");
+    return Scene;
+};
+scene move_object_pos(scene Scene){
+    printf("using position as method of movement\n");
     return Scene;
 };
 scene move_object(scene Scene){
     char name[30];
     char vec_or_pos[9];
+    printf("------------------------------------------------------------ enter name of object to move------------------------------------------------------------ \n@ ");
     scanf("%29s", &name);
     if(strlen(name)>=29){
         printf("name too long\n\tit is very likely that this object doesn't exist\n\tin case it does, please report this as a bug at: example.com\n");
         Scene = move_object(Scene);
         return Scene;
     };
+    printf("------------------------------------------------------------ enter wether to use vector or new position---------------------------------------------- \n>");
     scanf("%8s", &vec_or_pos);
+    
     if(strlen(vec_or_pos)>=8){
         printf("no such action found\n\tplease try again\n");
         Scene = move_object(Scene);
@@ -245,14 +257,6 @@ scene move_object(scene Scene){
         printf("received: %s; not found in if-else tree\n", vec_or_pos);
         Scene = move_object(Scene);
     };
-    return Scene;
-};
-scene move_object_vec(scene Scene){                                         //and this has conflicting types;
-    printf("using vector as method of movement\n");
-    return Scene;
-};
-scene move_object_pos(scene Scene){
-    printf("using position as method of movement\n");
     return Scene;
 };
 

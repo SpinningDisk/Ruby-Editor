@@ -24,13 +24,12 @@ struct shape{
 };
 
 int vertex_shade(struct vertice* vertice, size_t array_size){
-    return 0;
     unsigned int VBA, VBO;
     glGenBuffers(1, &VBO);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBufferData(GL_ARRAY_BUFFER, array_size, vertice, GL_DYNAMIC_DRAW);
     return 0;
-}
+};
 
 
 
