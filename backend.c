@@ -178,7 +178,15 @@ scene create_obj(scene Scene){
     scanf("%29s", &name);
     if(strlen(name)>=29){
         printf("too long name!\nsign-limit:29");
-        create_obj(Scene);
+        Scene = create_obj(Scene);
+        return Scene;
+    };
+    for(int i=0;i<Scene.obj_count;i++){
+        if(strcmp(Scene.objects[i].name, name)==0){
+            printf("object already exists; please chose a different name\n");
+            Scene = create_obj(Scene);
+            return Scene;
+        };
     };
     printf("------------------------------------------------------------ Enter amount of vertices------------------------------------------------------------");
     printf("\n# ");
@@ -199,18 +207,54 @@ scene create_obj(scene Scene){
     new_obj = __init_object__(new_obj, name);
     for(int i=0;i<vert_amount;i++){
         float coords[3];
-        printf("------------------------------------------------------------ please enter x coordinate for vertex %d----------------------------------------", i);
+        printf("------------------------------------------------------------ please enter x coordinate for vertex %d----------------------------------------\n##", i);
         scanf("%f", &coords[0]);
-        printf("------------------------------------------------------------ please enter y coordinate for vertex %d----------------------------------------", i);
+        printf("------------------------------------------------------------ please enter y coordinate for vertex %d----------------------------------------\n##", i);
         scanf("%f", &coords[1]);
-        printf("------------------------------------------------------------ please enter z coordinate for vertex %d----------------------------------------", i);
+        printf("------------------------------------------------------------ please enter z coordinate for vertex %d----------------------------------------\n##", i);
         scanf("%f", &coords[2]);
         append_vert_to_obj(coords[0], coords[1], coords[2], new_obj);
     };
     Scene = append_obj_to_scene_by_object(Scene, new_obj);
     return Scene;
 };
-
+scene move_object(scene Scene){
+    char name[30];
+    char vec_or_pos[9];
+    scanf("%29s", &name);
+    if(strlen(name)>=29){
+        printf("name too long\n\tit is very likely that this object doesn't exist\n\tin case it does, please report this as a bug at: example.com\n");
+        Scene = move_object(Scene);
+        return Scene;
+    };
+    scanf("%8s", &vec_or_pos);
+    if(strlen(vec_or_pos)>=8){
+        printf("no such action found\n\tplease try again\n");
+        Scene = move_object(Scene);
+        return Scene;
+    };
+    if(strcmp("vector", vec_or_pos)==0){
+        Scene = move_object_vec(Scene);                             //for some goddamn reason, this is an int;
+    }else if(strcmp("vec", vec_or_pos)==0){
+        Scene = move_object_vec(Scene);
+    }else if(strcmp("position", vec_or_pos)==0){
+        Scene = move_object_pos(Scene);
+    }else if((strcmp("pos", vec_or_pos)==0)){
+        Scene = move_object_pos(Scene);
+    }else{
+        printf("received: %s; not found in if-else tree\n", vec_or_pos);
+        Scene = move_object(Scene);
+    };
+    return Scene;
+};
+scene move_object_vec(scene Scene){                                         //and this has conflicting types;
+    printf("using vector as method of movement\n");
+    return Scene;
+};
+scene move_object_pos(scene Scene){
+    printf("using position as method of movement\n");
+    return Scene;
+};
 
 int main(scene prev_Scene){
     scene Scene;
@@ -241,6 +285,8 @@ int main(scene prev_Scene){
         *ops[10] = "save";
         *ops[11] = "debug_object";
         *ops[12] = "debug_scene";
+        *ops[13] = "edit_object";
+        *ops[14] = "edit_scene";
         int action_index = GetIndex(action, ops);
         bool close_program = false;
         switch(action_index){                               //turn this into binary search (perchance through maps, which eliminates need for GetIndex);
@@ -251,7 +297,7 @@ int main(scene prev_Scene){
                 Scene = create_obj(Scene);
                 break;
             case 1:
-                printf("moving object...\n");
+                move_object(Scene);
                 break;
             case 2:
                 printf("moving vertex...\n");
@@ -284,7 +330,10 @@ int main(scene prev_Scene){
                 printf("writing to 'Scene.ce'\n");
                 break;
             case 11:
-                debug_obj(Scene.objects[0]);                        // store names in a list, get index, and then debug that
+                for(int i=0;i<Scene.obj_count;i++){
+                    debug_obj(Scene.objects[i]);
+                }
+                // store names in a list, get index, and then debug that
                 break;
             case 12:
                 debug_scn(Scene);
