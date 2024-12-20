@@ -5,7 +5,7 @@
 #include <stdbool.h>
 
 
-int GetIndex(char key[], char *values[16][16]){
+int GetIndex(char key[], char *values[32][16]){
     int arr_size = (int)(sizeof(*values)/sizeof(*values[0]));
     for(int i=0;i<arr_size; i++){
         if(*values[i]!=NULL){
@@ -276,7 +276,7 @@ int main(scene prev_Scene){
             printf("no such action found;\n\tplease try again!\n\tand because this program is stupid, \n\twe have decided to just exit it now!\n");
             break;
         };
-        char *ops[16][16] = {"create"};
+        char *ops[32][16] = {"create"};
         *ops[1] = "move";
         *ops[2] = "move_vert";
         *ops[3] = "mv";
@@ -291,6 +291,10 @@ int main(scene prev_Scene){
         *ops[12] = "debug_scene";
         *ops[13] = "edit_object";
         *ops[14] = "edit_scene";
+        *ops[15] = "create_link";
+        *ops[16] = "cl";
+        *ops[17] = "create_face";
+        *ops[18] = "cf";
         int action_index = GetIndex(action, ops);
         bool close_program = false;
         switch(action_index){                               //turn this into binary search (perchance through maps, which eliminates need for GetIndex);
@@ -341,6 +345,9 @@ int main(scene prev_Scene){
                 break;
             case 12:
                 debug_scn(Scene);
+                break;
+            case 13:
+
         };
         if(close_program==true){
             break;
